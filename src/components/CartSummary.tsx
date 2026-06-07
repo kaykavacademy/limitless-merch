@@ -40,19 +40,19 @@ export default function CartSummary() {
             <div className="flex-1 min-w-0">
               <h4 className="text-xs font-normal text-foreground truncate">{item.name}</h4>
               <p className="text-[10px] text-foreground/50 mt-0.5">
-                Size: {item.size} / Color: {item.color}
+                Size: {item.size} / Color: {item.color} / Quality: {item.quality}
               </p>
               <div className="flex items-center gap-3 mt-3">
                 <div className="flex items-center border border-foreground/15">
                   <button
-                    onClick={() => updateQuantity(item.id, item.size, item.color, item.quantity - 1)}
+                    onClick={() => updateQuantity(item.id, item.size, item.color, item.quality, item.quantity - 1)}
                     className="p-1 hover:bg-foreground/5 transition-colors text-foreground/60"
                   >
                     <Minus className="w-3 h-3" />
                   </button>
                   <span className="text-xs px-2 text-foreground font-light">{item.quantity}</span>
                   <button
-                    onClick={() => updateQuantity(item.id, item.size, item.color, item.quantity + 1)}
+                    onClick={() => updateQuantity(item.id, item.size, item.color, item.quality, item.quantity + 1)}
                     className="p-1 hover:bg-foreground/5 transition-colors text-foreground/60"
                   >
                     <Plus className="w-3 h-3" />
@@ -60,7 +60,7 @@ export default function CartSummary() {
                 </div>
                 
                 <button
-                  onClick={() => removeFromCart(item.id, item.size, item.color)}
+                  onClick={() => removeFromCart(item.id, item.size, item.color, item.quality)}
                   className="text-foreground/40 hover:text-foreground transition-colors p-1"
                 >
                   <Trash2 className="w-3 h-3" />

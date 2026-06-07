@@ -14,13 +14,7 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #1e201f;
-    --foreground: #f4f1ea;
-    --sage-green: #7d8f85;
-  }
-}
+
 
 body {
   background: var(--background);

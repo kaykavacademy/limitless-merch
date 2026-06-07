@@ -18,6 +18,7 @@ interface Product {
   image_urls?: string[];
   image_url?: string;
   description?: string;
+  quality_pricing?: { quality: string; price: number }[];
 }
 
 const getFallbackDescription = (name: string) => {
@@ -34,6 +35,12 @@ function ProductCard({ product }: { product: Product }) {
   const { addToCart } = useCart();
   const [selectedSize, setSelectedSize] = useState(product.sizes?.[0] || '');
   const [selectedColor, setSelectedColor] = useState(product.colors?.[0] || '');
+  
+  const defaultQuality = product.quality_pricing && product.quality_pricing.length > 0 
+    ? product.quality_pricing[0] 
+    : { quality: 'Normal', price: product.price };
+  const [selectedQuality, setSelectedQuality] = useState(defaultQuality);
+
   const [added, setAdded] = useState(false);
 
   useEffect(() => {
@@ -56,9 +63,10 @@ function ProductCard({ product }: { product: Product }) {
     addToCart({
       id: product.id,
       name: product.name,
-      price: product.price,
+      price: selectedQuality.price,
       size: selectedSize,
       color: selectedColor,
+      quality: selectedQuality.quality,
       image: images[0],
     });
     
@@ -101,7 +109,7 @@ function ProductCard({ product }: { product: Product }) {
             {product.name}
           </h3>
           <span className="font-medium text-base text-foreground shrink-0">
-            ₦{product.price.toLocaleString()}
+            ₦{selectedQuality.price.toLocaleString()}
           </span>
         </div>
         
@@ -111,6 +119,31 @@ function ProductCard({ product }: { product: Product }) {
 
         {/* Options */}
         <div className="mt-6 grid grid-cols-2 gap-4">
+          {product.quality_pricing && product.quality_pricing.length > 0 && (
+            <div className="relative flex flex-col col-span-2 mb-2">
+              <label className="text-[10px] uppercase tracking-widest text-foreground/40 mb-1 font-medium">
+                Quality
+              </label>
+              <div className="relative">
+                <select
+                  value={selectedQuality.quality}
+                  onChange={(e) => {
+                    const found = product.quality_pricing?.find(q => q.quality === e.target.value);
+                    if (found) setSelectedQuality(found);
+                  }}
+                  className="w-full bg-transparent border-b border-foreground/15 py-1 text-xs focus:outline-none focus:border-foreground/50 appearance-none rounded-none text-foreground cursor-pointer pr-6 font-light"
+                >
+                  {product.quality_pricing.map((q) => (
+                    <option key={q.quality} value={q.quality}>
+                      {q.quality}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="absolute right-0 bottom-1.5 w-3 h-3 text-foreground/40 pointer-events-none" />
+              </div>
+            </div>
+          )}
+
           <div className="relative flex flex-col">
             <label className="text-[10px] uppercase tracking-widest text-foreground/40 mb-1 font-medium">
               Size

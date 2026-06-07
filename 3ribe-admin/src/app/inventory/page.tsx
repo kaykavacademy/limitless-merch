@@ -13,6 +13,7 @@ interface Product {
   colors: string[];
   image_url?: string;
   image_urls?: string[];
+  quality_pricing?: { quality: string; price: number }[];
 }
 
 const ImageThumbnail = ({ 
@@ -104,7 +105,7 @@ export default function Inventory() {
   // Form Fields
   const [editingProductId, setEditingProductId] = useState<string | null>(null);
   const [name, setName] = useState('');
-  const [price, setPrice] = useState('');
+  const [qualityPricing, setQualityPricing] = useState<{ quality: string; price: string }[]>([{ quality: 'Normal', price: '' }]);
   const [sizesInput, setSizesInput] = useState('');
   const [colorsInput, setColorsInput] = useState('');
   const [imageFiles, setImageFiles] = useState<(File | string)[]>([]);
@@ -112,7 +113,7 @@ export default function Inventory() {
   const resetForm = () => {
     setEditingProductId(null);
     setName('');
-    setPrice('');
+    setQualityPricing([{ quality: 'Normal', price: '' }]);
     setSizesInput('');
     setColorsInput('');
     setImageFiles([]);
@@ -185,13 +186,20 @@ export default function Inventory() {
     const sizes = sizesInput.split(',').map(s => s.trim()).filter(Boolean);
     const colors = colorsInput.split(',').map(c => c.trim()).filter(Boolean);
 
+    const formattedQualityPricing = qualityPricing.map(q => ({ quality: q.quality, price: parseInt(q.price, 10) }));
+    if (formattedQualityPricing.some(q => isNaN(q.price))) {
+      setSubmitError('All quality pricing tiers must have a valid number.');
+      setSubmitting(false);
+      return;
+    }
+
     try {
       // 1. Upload to Supabase Storage in parallel/sequence using Promise.all map
-      const uploadPromises = imageFiles.map(async (item) => {
+      const uploadPromises = imageFiles.map(async (item, index) => {
         if (typeof item === 'string') return item;
         const file = item as File;
         const safeName = file.name.replace(/[^a-zA-Z0-9.\-_]/g, '_');
-        const filePath = `${Date.now()}_${safeName}`;
+        const filePath = `${Date.now()}_${index}_${safeName}`;
         const { data, error } = await supabase.storage
           .from('product-images')
           .upload(filePath, file, {
@@ -218,7 +226,8 @@ export default function Inventory() {
           .from('products')
           .update({
             name,
-            price: parseInt(price, 10),
+            price: formattedQualityPricing[0]?.price || 0,
+            quality_pricing: formattedQualityPricing,
             sizes,
             colors,
             image_urls: imageUrls
@@ -232,7 +241,8 @@ export default function Inventory() {
           .insert([
             {
               name,
-              price: parseInt(price, 10),
+              price: formattedQualityPricing[0]?.price || 0,
+              quality_pricing: formattedQualityPricing,
               sizes,
               colors,
               image_urls: imageUrls
@@ -259,7 +269,11 @@ export default function Inventory() {
   const handleEditProduct = (product: Product) => {
     setEditingProductId(product.id);
     setName(product.name);
-    setPrice(product.price.toString());
+    if (product.quality_pricing && product.quality_pricing.length > 0) {
+      setQualityPricing(product.quality_pricing.map(q => ({ quality: q.quality, price: q.price.toString() })));
+    } else {
+      setQualityPricing([{ quality: 'Normal', price: product.price.toString() }]);
+    }
     setSizesInput(product.sizes.join(', '));
     setColorsInput(product.colors.join(', '));
     setImageFiles(product.image_urls || (product.image_url ? [product.image_url] : []));
@@ -385,7 +399,18 @@ export default function Inventory() {
                     </div>
                   </td>
                   <td className="py-4 px-6 font-medium text-foreground">
-                    ₦{product.price.toLocaleString()}
+                    {product.quality_pricing && product.quality_pricing.length > 0 ? (
+                      <div className="flex flex-col gap-1">
+                        {product.quality_pricing.map((q, i) => (
+                          <span key={i} className="text-[11px] whitespace-nowrap">
+                            <span className="text-foreground/50 mr-1">{q.quality}:</span>
+                            ₦{q.price.toLocaleString()}
+                          </span>
+                        ))}
+                      </div>
+                    ) : (
+                      <span>₦{product.price.toLocaleString()}</span>
+                    )}
                   </td>
                   <td className="py-4 px-6 text-foreground/70">
                     <div className="flex flex-wrap gap-1">
@@ -472,17 +497,57 @@ export default function Inventory() {
             </div>
 
             <div className="flex flex-col">
-              <label className="text-[10px] uppercase tracking-widest text-foreground/40 mb-1 font-medium">
-                Price (₦)
+              <label className="text-[10px] uppercase tracking-widest text-foreground/40 mb-2 font-medium">
+                Quality Pricing
               </label>
-              <input
-                type="number"
-                required
-                value={price}
-                onChange={(e) => setPrice(e.target.value)}
-                placeholder="20000"
-                className="w-full bg-transparent border-b border-foreground/15 py-2 text-sm focus:outline-none focus:border-foreground/50 rounded-none text-foreground placeholder-foreground/30 font-light"
-              />
+              {qualityPricing.map((q, index) => (
+                <div key={index} className="flex gap-4 items-center mb-3">
+                  <div className="flex-1">
+                    <input
+                      type="text"
+                      required
+                      value={q.quality}
+                      onChange={(e) => {
+                        const newQ = [...qualityPricing];
+                        newQ[index].quality = e.target.value;
+                        setQualityPricing(newQ);
+                      }}
+                      placeholder="e.g. Normal, High Quality"
+                      className="w-full bg-transparent border-b border-foreground/15 py-2 text-sm focus:outline-none focus:border-foreground/50 rounded-none text-foreground placeholder-foreground/30 font-light"
+                    />
+                  </div>
+                  <div className="flex-1">
+                    <input
+                      type="number"
+                      required
+                      value={q.price}
+                      onChange={(e) => {
+                        const newQ = [...qualityPricing];
+                        newQ[index].price = e.target.value;
+                        setQualityPricing(newQ);
+                      }}
+                      placeholder="Price (₦)"
+                      className="w-full bg-transparent border-b border-foreground/15 py-2 text-sm focus:outline-none focus:border-foreground/50 rounded-none text-foreground placeholder-foreground/30 font-light"
+                    />
+                  </div>
+                  {qualityPricing.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => setQualityPricing(qualityPricing.filter((_, i) => i !== index))}
+                      className="text-foreground/40 hover:text-red-500 mb-1"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+              ))}
+              <button
+                type="button"
+                onClick={() => setQualityPricing([...qualityPricing, { quality: '', price: '' }])}
+                className="text-[10px] uppercase tracking-widest text-sage hover:text-foreground font-medium self-start mt-1 transition-colors"
+              >
+                + Add Quality Tier
+              </button>
             </div>
 
             <div className="flex flex-col">
@@ -526,7 +591,8 @@ export default function Inventory() {
                 multiple
                 onChange={(e) => {
                   if (e.target.files && e.target.files.length > 0) {
-                    setImageFiles(prev => [...prev, ...Array.from(e.target.files!)]);
+                    const newFiles = Array.from(e.target.files);
+                    setImageFiles(prev => [...prev, ...newFiles]);
                   }
                   e.target.value = ''; // Reset so the same file can be selected again
                 }}

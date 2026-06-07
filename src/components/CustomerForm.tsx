@@ -35,6 +35,7 @@ export default function CustomerForm({ onSuccess }: CustomerFormProps) {
       price: item.price,
       size: item.size,
       color: item.color,
+      quality: item.quality,
       quantity: item.quantity
     }));
 

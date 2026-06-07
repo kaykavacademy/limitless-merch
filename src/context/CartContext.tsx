@@ -8,6 +8,7 @@ export interface CartItem {
   price: number;
   size: string;
   color: string;
+  quality: string;
   quantity: number;
   image: string;
 }
@@ -15,8 +16,8 @@ export interface CartItem {
 interface CartContextType {
   cart: CartItem[];
   addToCart: (item: Omit<CartItem, 'quantity'>, quantity?: number) => void;
-  removeFromCart: (id: string, size: string, color: string) => void;
-  updateQuantity: (id: string, size: string, color: string, quantity: number) => void;
+  removeFromCart: (id: string, size: string, color: string, quality: string) => void;
+  updateQuantity: (id: string, size: string, color: string, quality: string, quantity: number) => void;
   clearCart: () => void;
   cartTotal: number;
   cartCount: number;
@@ -54,7 +55,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         (item) =>
           item.id === newItem.id &&
           item.size === newItem.size &&
-          item.color === newItem.color
+          item.color === newItem.color &&
+          item.quality === newItem.quality
       );
 
       if (existingItemIndex > -1) {
@@ -67,22 +69,22 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     });
   };
 
-  const removeFromCart = (id: string, size: string, color: string) => {
+  const removeFromCart = (id: string, size: string, color: string, quality: string) => {
     setCart((prevCart) =>
       prevCart.filter(
-        (item) => !(item.id === id && item.size === size && item.color === color)
+        (item) => !(item.id === id && item.size === size && item.color === color && item.quality === quality)
       )
     );
   };
 
-  const updateQuantity = (id: string, size: string, color: string, quantity: number) => {
+  const updateQuantity = (id: string, size: string, color: string, quality: string, quantity: number) => {
     if (quantity <= 0) {
-      removeFromCart(id, size, color);
+      removeFromCart(id, size, color, quality);
       return;
     }
     setCart((prevCart) =>
       prevCart.map((item) =>
-        item.id === id && item.size === size && item.color === color
+        item.id === id && item.size === size && item.color === color && item.quality === quality
           ? { ...item, quantity }
           : item
       )
