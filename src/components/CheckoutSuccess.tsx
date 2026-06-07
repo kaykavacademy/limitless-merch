@@ -12,9 +12,9 @@ interface CheckoutSuccessProps {
 export default function CheckoutSuccess({ customerName, totalAmount, onReset }: CheckoutSuccessProps) {
   const [copied, setCopied] = useState(false);
 
-  const accountName = 'MULTIMUDIA LIMITLESS';
-  const accountNumber = '0123456789';
-  const bankName = 'Zenith Bank';
+  const accountName = 'Moses Samuel';
+  const accountNumber = '1101742451';
+  const bankName = 'Kuda Bank';
 
   const handleCopy = () => {
     navigator.clipboard.writeText(accountNumber);
@@ -24,7 +24,7 @@ export default function CheckoutSuccess({ customerName, totalAmount, onReset }: 
 
   // Generate URL encoded message for WhatsApp text parameter
   const message = `Hi, I just placed a pre-order. My name is ${customerName}, my total is ₦${totalAmount.toLocaleString()}, and I will send a screenshot of my receipt. Please confirm when you have received it.`;
-  const whatsappUrl = `https://wa.me/2348172948113?text=${encodeURIComponent(message)}`;
+  const whatsappUrl = `https://wa.me/2348186548838?text=${encodeURIComponent(message)}`;
 
   return (
     <div className="max-w-md mx-auto bg-background border border-foreground/5 p-8 flex flex-col gap-8 text-center">
