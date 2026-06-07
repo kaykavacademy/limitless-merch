@@ -224,18 +224,15 @@ export default function Home() {
           <span className="text-xl md:text-2xl font-light tracking-[0.2em] text-foreground uppercase">
             3ribe
           </span>
-          <span className="text-[9px] tracking-[0.25em] text-foreground/40 uppercase mt-0.5">
-            Lookbook / Pre-Order
-          </span>
         </div>
         
         {!successData && (
           <button 
             onClick={() => setIsCartOpen(true)}
-            className="flex items-center gap-2 text-xs tracking-widest uppercase font-medium hover:text-sage transition-colors duration-300"
+            className="flex items-center gap-2 text-xs tracking-widest uppercase font-medium bg-foreground text-background hover:bg-sage hover:text-foreground transition-all duration-300 px-4 py-2.5 shadow-sm"
           >
             <ShoppingBag className="w-4 h-4 stroke-[1.5]" />
-            <span>Cart ({cartCount})</span>
+            <span>Check-Out Cart ({cartCount})</span>
           </button>
         )}
       </header>
