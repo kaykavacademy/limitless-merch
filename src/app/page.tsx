@@ -1,12 +1,13 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useCart } from '@/context/CartContext';
 import { ShoppingBag, ChevronDown, Check, X } from 'lucide-react';
 import Image from 'next/image';
 import CartSummary from '@/components/CartSummary';
 import CustomerForm from '@/components/CustomerForm';
 import CheckoutSuccess from '@/components/CheckoutSuccess';
+import { supabase } from '@/utils/supabaseClient';
 
 interface Product {
   id: string;
@@ -14,63 +15,42 @@ interface Product {
   price: number;
   sizes: string[];
   colors: string[];
-  images: string[];
-  description: string;
+  image_urls?: string[];
+  image_url?: string;
+  description?: string;
 }
 
-const products: Product[] = [
-  {
-    id: 'authority-blueprint',
-    name: 'Authority Blueprint',
-    price: 20000,
-    sizes: ['S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL'],
-    colors: ['White', 'Black', 'Red'],
-    images: ['/images/authority-blueprint.png', '/images/limitless.png'],
-    description: 'A structured, minimal design exploring technical blueprints. Crafted from heavy-gauge white cotton twill.',
-  },
-  {
-    id: 'divine-warfare',
-    name: 'Divine Warfare',
-    price: 20000,
-    sizes: ['S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL'],
-    colors: ['White', 'Black', 'Red'],
-    images: ['/images/divine-warfare.png', '/images/all-things.png', '/images/limitless-authority.png'],
-    description: 'A striking brush-stroke typographic circular icon in white, printed on vintage charcoal grey and black bases.',
-  },
-  {
-    id: 'all-things',
-    name: 'All Things',
-    price: 20000,
-    sizes: ['S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL'],
-    colors: ['White', 'Black', 'Red'],
-    images: ['/images/all-things.png', '/images/limitless-authority.png', '/images/divine-warfare.png'],
-    description: 'A bold, minimal text statement exploring existence. Tailored for a relaxed drape in deep black.',
-  },
-  {
-    id: 'limitless',
-    name: 'Limitless',
-    price: 20000,
-    sizes: ['S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL'],
-    colors: ['White', 'Black', 'Red'],
-    images: ['/images/limitless.png', '/images/authority-blueprint.png'],
-    description: 'A clean, essential typographic tee on warm cream cotton, celebrating infinite potential.',
-  },
-  {
-    id: 'limitless-authority',
-    name: 'Limitless Authority',
-    price: 20000,
-    sizes: ['S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL'],
-    colors: ['White', 'Black', 'Red'],
-    images: ['/images/limitless-authority.png', '/images/all-things.png', '/images/divine-warfare.png'],
-    description: 'A premium heavyweight black tee combining bold kanji typography with clean English text.',
-  },
-];
+const getFallbackDescription = (name: string) => {
+  const lowercaseName = name.toLowerCase();
+  if (lowercaseName.includes('blueprint')) return 'A structured, minimal design exploring technical blueprints. Crafted from heavy-gauge white cotton twill.';
+  if (lowercaseName.includes('warfare')) return 'A striking brush-stroke typographic circular icon in white, printed on vintage charcoal grey and black bases.';
+  if (lowercaseName.includes('all things')) return 'A bold, minimal text statement exploring existence. Tailored for a relaxed drape in deep black.';
+  if (lowercaseName.includes('limitless authority')) return 'A premium heavyweight black tee combining bold kanji typography with clean English text.';
+  if (lowercaseName.includes('limitless')) return 'A clean, essential typographic tee on warm cream cotton, celebrating infinite potential.';
+  return 'Premium quality 3ribe merchandise. Crafted on-demand for maximum comfort and style.';
+};
 
 function ProductCard({ product }: { product: Product }) {
   const { addToCart } = useCart();
-  const [selectedSize, setSelectedSize] = useState(product.sizes[0]);
-  const [selectedColor, setSelectedColor] = useState(product.colors[0]);
+  const [selectedSize, setSelectedSize] = useState(product.sizes?.[0] || '');
+  const [selectedColor, setSelectedColor] = useState(product.colors?.[0] || '');
   const [added, setAdded] = useState(false);
+
+  useEffect(() => {
+    if (product.sizes?.length > 0 && !selectedSize) {
+      setSelectedSize(product.sizes[0]);
+    }
+  }, [product.sizes, selectedSize]);
+
+  useEffect(() => {
+    if (product.colors?.length > 0 && !selectedColor) {
+      setSelectedColor(product.colors[0]);
+    }
+  }, [product.colors, selectedColor]);
+
+  const images = product.image_urls && product.image_urls.length > 0 
+    ? product.image_urls 
+    : (product.image_url ? [product.image_url] : ['/images/placeholder.png']);
 
   const handleAddToOrder = () => {
     addToCart({
@@ -79,7 +59,7 @@ function ProductCard({ product }: { product: Product }) {
       price: product.price,
       size: selectedSize,
       color: selectedColor,
-      image: product.images[0],
+      image: images[0],
     });
     
     setAdded(true);
@@ -92,7 +72,7 @@ function ProductCard({ product }: { product: Product }) {
       <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#f4f1ea]">
         {/* Horizontal scroll container with snap */}
         <div className="w-full h-full flex overflow-x-auto snap-x snap-mandatory scrollbar-none">
-          {product.images.map((img, idx) => (
+          {images.map((img, idx) => (
             <div key={img} className="w-full h-full shrink-0 snap-start relative">
               <Image
                 src={img}
@@ -107,7 +87,7 @@ function ProductCard({ product }: { product: Product }) {
         </div>
         
         {/* Swipe overlay indicator */}
-        {product.images.length > 1 && (
+        {images.length > 1 && (
           <div className="absolute bottom-3 right-3 bg-background/80 backdrop-blur-sm px-2 py-0.5 text-[9px] tracking-widest text-foreground/60 uppercase font-medium pointer-events-none z-10">
             Swipe to view
           </div>
@@ -126,7 +106,7 @@ function ProductCard({ product }: { product: Product }) {
         </div>
         
         <p className="mt-2 text-xs font-light text-foreground/60 leading-relaxed min-h-[32px]">
-          {product.description}
+          {product.description || getFallbackDescription(product.name)}
         </p>
 
         {/* Options */}
@@ -201,10 +181,42 @@ export default function Home() {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [successData, setSuccessData] = useState<{ customerName: string; totalAmount: number } | null>(null);
 
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
   const handleSuccess = (name: string, total: number) => {
     setSuccessData({ customerName: name, totalAmount: total });
     setIsCartOpen(false);
-  };  return (
+  };
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const { data, error } = await supabase
+          .from('products')
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        if (error) {
+          throw new Error(error.message);
+        }
+
+        setProducts(data || []);
+      } catch (err: any) {
+        console.error('Error fetching products from database', err);
+        setError(err.message || 'Failed to load catalog.');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProducts();
+  }, []);
+
+  return (
     <div className="min-h-screen bg-[#fdfbf7] flex flex-col relative">
       {/* Editorial Navigation */}
       <header className="w-full px-6 md:px-12 py-8 flex justify-between items-center border-b border-foreground/5 bg-[#fdfbf7]/80 backdrop-blur-md sticky top-[36px] z-40">
@@ -256,16 +268,38 @@ export default function Home() {
 
             {/* Catalog Grid */}
             <section className="mt-12">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-16">
-                {products.map((product, idx) => (
-                  <div 
-                    key={product.id}
-                    className={idx === products.length - 1 && products.length % 2 !== 0 ? 'md:col-span-2 md:max-w-md md:mx-auto w-full' : ''}
-                  >
-                    <ProductCard product={product} />
-                  </div>
-                ))}
-              </div>
+              {loading ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-16">
+                  {[...Array(4)].map((_, idx) => (
+                    <div key={idx} className="flex flex-col animate-pulse">
+                      <div className="aspect-[3/4] w-full bg-[#f4f1ea] mb-6" />
+                      <div className="h-6 w-3/4 bg-[#f4f1ea] mb-3" />
+                      <div className="h-4 w-1/4 bg-[#f4f1ea] mb-4" />
+                      <div className="h-12 w-full bg-[#f4f1ea]" />
+                    </div>
+                  ))}
+                </div>
+              ) : error ? (
+                <div className="py-12 text-center text-red-500 font-light border border-red-500/20 bg-red-500/5 p-6">
+                  <p className="text-sm">Failed to load catalog: {error}</p>
+                  <p className="text-xs text-foreground/50 mt-2">Please try refreshing the page or checking your connection.</p>
+                </div>
+              ) : products.length === 0 ? (
+                <div className="py-24 text-center text-foreground/40 font-light">
+                  <p className="text-sm">No products available in the catalog.</p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-16">
+                  {products.map((product, idx) => (
+                    <div 
+                      key={product.id}
+                      className={idx === products.length - 1 && products.length % 2 !== 0 ? 'md:col-span-2 md:max-w-md md:mx-auto w-full' : ''}
+                    >
+                      <ProductCard product={product} />
+                    </div>
+                  ))}
+                </div>
+              )}
             </section>
           </div>
 
