@@ -23,8 +23,8 @@ export default function CheckoutSuccess({ customerName, totalAmount, onReset }: 
   };
 
   // Generate URL encoded message for WhatsApp text parameter
-  const message = `Hi, I just placed a pre-order. My name is ${customerName}, my total is ₦${totalAmount.toLocaleString()}, and here is my receipt.`;
-  const whatsappUrl = `https://wa.me/2348000000000?text=${encodeURIComponent(message)}`;
+  const message = `Hi, I just placed a pre-order. My name is ${customerName}, my total is ₦${totalAmount.toLocaleString()}, and I will send a screenshot of my receipt. Please confirm when you have received it.`;
+  const whatsappUrl = `https://wa.me/2348172948113?text=${encodeURIComponent(message)}`;
 
   return (
     <div className="max-w-md mx-auto bg-background border border-foreground/5 p-8 flex flex-col gap-8 text-center">
