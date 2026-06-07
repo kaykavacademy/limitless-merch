@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Limitless Merch",
+  title: "3ribe Merch Store",
   description: "Pre-order exclusive made-on-demand merchandise.",
 };
 
@@ -31,7 +31,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col font-sans">
         <CartProvider>
           <div className="sticky top-0 z-50 w-full bg-sage text-background text-sm py-2 px-4 text-center tracking-wider uppercase font-medium">
-            All items are made on-demand. Pre-orders close on June 21, 2026. Fulfillment begins on July 1, 2026.
+            Please note that all purchases are pre-orders and will be processed within 5 to 7 working days.
           </div>
           <div className="flex-1 flex flex-col">
             {children}

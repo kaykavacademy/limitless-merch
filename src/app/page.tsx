@@ -2,8 +2,11 @@
 
 import React, { useState } from 'react';
 import { useCart } from '@/context/CartContext';
-import { ShoppingBag, ChevronDown, Check } from 'lucide-react';
+import { ShoppingBag, ChevronDown, Check, X } from 'lucide-react';
 import Image from 'next/image';
+import CartSummary from '@/components/CartSummary';
+import CustomerForm from '@/components/CustomerForm';
+import CheckoutSuccess from '@/components/CheckoutSuccess';
 
 interface Product {
   id: string;
@@ -11,46 +14,55 @@ interface Product {
   price: number;
   sizes: string[];
   colors: string[];
-  image: string;
+  images: string[];
   description: string;
 }
 
 const products: Product[] = [
   {
-    id: 'tee',
-    name: 'Multimudia Graphic Tee',
-    price: 18500,
-    sizes: ['S', 'M', 'L', 'XL'],
-    colors: ['Off-White', 'Charcoal', 'Sage'],
-    image: '/images/graphic-tee.png',
-    description: '100% organic cotton tee featuring the signature Multimudia typographic print. Relaxed fit.',
+    id: 'authority-blueprint',
+    name: 'Authority Blueprint',
+    price: 20000,
+    sizes: ['S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL'],
+    colors: ['White'],
+    images: ['/images/authority-blueprint.png', '/images/limitless.png'],
+    description: 'A structured, minimal design exploring technical blueprints. Crafted from heavy-gauge white cotton twill.',
   },
   {
-    id: 'hoodie',
-    name: 'Multimudia Heavyweight Hoodie',
-    price: 32000,
-    sizes: ['S', 'M', 'L', 'XL'],
-    colors: ['Sage', 'Charcoal', 'Cream'],
-    image: '/images/heavyweight-hoodie.png',
-    description: 'Ultra-soft 450gsm brushback fleece hoodie. Cut with a slightly dropped shoulder.',
+    id: 'divine-warfare',
+    name: 'Divine Warfare',
+    price: 20000,
+    sizes: ['S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL'],
+    colors: ['Vintage Grey', 'Black'],
+    images: ['/images/divine-warfare.png', '/images/all-things.png', '/images/limitless-authority.png'],
+    description: 'A striking brush-stroke typographic circular icon in white, printed on vintage charcoal grey and black bases.',
   },
   {
-    id: 'tote',
-    name: 'Multimudia Tote Bag',
-    price: 10000,
-    sizes: ['S', 'M', 'L', 'XL'],
-    colors: ['Cream', 'Charcoal'],
-    image: '/images/tote-bag.png',
-    description: 'Durable heavyweight cotton canvas tote with raw edges and printed accent logo.',
+    id: 'all-things',
+    name: 'All Things',
+    price: 20000,
+    sizes: ['S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL'],
+    colors: ['Black'],
+    images: ['/images/all-things.png', '/images/limitless-authority.png', '/images/divine-warfare.png'],
+    description: 'A bold, minimal text statement exploring existence. Tailored for a relaxed drape in deep black.',
   },
   {
-    id: 'cap',
-    name: 'Multimudia Strapback Cap',
-    price: 12500,
-    sizes: ['S', 'M', 'L', 'XL'],
-    colors: ['Charcoal', 'Sage', 'Cream'],
-    image: '/images/cap.png',
-    description: 'Unstructured six-panel cap in washed cotton twill with an adjustable fabric strap.',
+    id: 'limitless',
+    name: 'Limitless',
+    price: 20000,
+    sizes: ['S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL'],
+    colors: ['Cream'],
+    images: ['/images/limitless.png', '/images/authority-blueprint.png'],
+    description: 'A clean, essential typographic tee on warm cream cotton, celebrating infinite potential.',
+  },
+  {
+    id: 'limitless-authority',
+    name: 'Limitless Authority',
+    price: 20000,
+    sizes: ['S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL'],
+    colors: ['Black'],
+    images: ['/images/limitless-authority.png', '/images/all-things.png', '/images/divine-warfare.png'],
+    description: 'A premium heavyweight black tee combining bold kanji typography with clean English text.',
   },
 ];
 
@@ -67,7 +79,7 @@ function ProductCard({ product }: { product: Product }) {
       price: product.price,
       size: selectedSize,
       color: selectedColor,
-      image: product.image,
+      image: product.images[0],
     });
     
     setAdded(true);
@@ -76,16 +88,30 @@ function ProductCard({ product }: { product: Product }) {
 
   return (
     <div className="flex flex-col group">
-      {/* Product Image */}
-      <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#f4f1ea] transition-all duration-500 ease-out">
-        <Image
-          src={product.image}
-          alt={product.name}
-          fill
-          sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 25vw"
-          className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-          priority
-        />
+      {/* Product Image Scrollable Gallery */}
+      <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#f4f1ea]">
+        {/* Horizontal scroll container with snap */}
+        <div className="w-full h-full flex overflow-x-auto snap-x snap-mandatory scrollbar-none">
+          {product.images.map((img, idx) => (
+            <div key={img} className="w-full h-full shrink-0 snap-start relative">
+              <Image
+                src={img}
+                alt={`${product.name} ${idx + 1}`}
+                fill
+                sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                className="object-cover transition-transform duration-700 ease-out group-hover:scale-102"
+                priority={idx === 0}
+              />
+            </div>
+          ))}
+        </div>
+        
+        {/* Swipe overlay indicator */}
+        {product.images.length > 1 && (
+          <div className="absolute bottom-3 right-3 bg-background/80 backdrop-blur-sm px-2 py-0.5 text-[9px] tracking-widest text-foreground/60 uppercase font-medium pointer-events-none z-10">
+            Swipe to view
+          </div>
+        )}
       </div>
 
       {/* Product Details */}
@@ -172,52 +198,121 @@ function ProductCard({ product }: { product: Product }) {
 
 export default function Home() {
   const { cartCount } = useCart();
+  const [isCartOpen, setIsCartOpen] = useState(false);
+  const [successData, setSuccessData] = useState<{ customerName: string; totalAmount: number } | null>(null);
 
-  return (
-    <div className="min-h-screen bg-[#fdfbf7] flex flex-col">
+  const handleSuccess = (name: string, total: number) => {
+    setSuccessData({ customerName: name, totalAmount: total });
+    setIsCartOpen(false);
+  };  return (
+    <div className="min-h-screen bg-[#fdfbf7] flex flex-col relative">
       {/* Editorial Navigation */}
       <header className="w-full px-6 md:px-12 py-8 flex justify-between items-center border-b border-foreground/5 bg-[#fdfbf7]/80 backdrop-blur-md sticky top-[36px] z-40">
         <div className="flex flex-col">
           <span className="text-xl md:text-2xl font-light tracking-[0.2em] text-foreground uppercase">
-            Multimudia
+            3ribe
           </span>
           <span className="text-[9px] tracking-[0.25em] text-foreground/40 uppercase mt-0.5">
             Lookbook / Pre-Order
           </span>
         </div>
         
-        <button className="flex items-center gap-2 text-xs tracking-widest uppercase font-medium hover:text-sage transition-colors duration-300">
-          <ShoppingBag className="w-4 h-4 stroke-[1.5]" />
-          <span>Cart ({cartCount})</span>
-        </button>
+        {!successData && (
+          <button 
+            onClick={() => setIsCartOpen(true)}
+            className="flex items-center gap-2 text-xs tracking-widest uppercase font-medium hover:text-sage transition-colors duration-300"
+          >
+            <ShoppingBag className="w-4 h-4 stroke-[1.5]" />
+            <span>Cart ({cartCount})</span>
+          </button>
+        )}
       </header>
 
-      {/* Hero Section */}
-      <section className="px-6 md:px-12 py-16 md:py-24 max-w-4xl">
-        <h2 className="text-xs uppercase tracking-[0.3em] text-sage font-semibold mb-4">
-          Collection 01
-        </h2>
-        <h3 className="text-3xl md:text-5xl font-light tracking-tight text-foreground leading-[1.15] mb-6">
-          An exercise in simplicity, structure, and material longevity.
-        </h3>
-        <p className="text-base text-foreground/60 font-light leading-relaxed max-w-2xl">
-          Designed in Tokyo, produced on-demand. Every piece is cut from premium organic textiles and tailored to age beautifully. By manufacturing only what is pre-ordered, we eliminate waste entirely.
-        </p>
-      </section>
-
-      {/* Catalog Grid */}
-      <section className="px-6 md:px-12 pb-24 flex-1">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-16">
-          {products.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
+      {successData ? (
+        <div className="flex-1 flex items-center justify-center py-16 px-6 mt-6">
+          <CheckoutSuccess
+            customerName={successData.customerName}
+            totalAmount={successData.totalAmount}
+            onReset={() => setSuccessData(null)}
+          />
         </div>
-      </section>
+      ) : (
+        /* Main Layout Grid */
+        <div className="flex-1 flex flex-col lg:flex-row gap-12 px-6 md:px-12 pb-24 max-w-7xl mx-auto w-full mt-12">
+          {/* Left Column: Products */}
+          <div className="flex-1">
+            {/* Hero Section */}
+            <section className="py-8 md:py-12 max-w-4xl">
+              <h2 className="text-xs uppercase tracking-[0.3em] text-sage font-semibold mb-4">
+                Collection 01
+              </h2>
+              <h1 className="text-4xl md:text-6xl font-light tracking-tight text-foreground leading-[1.1] mb-6 uppercase">
+                3ribe Merch Store
+              </h1>
+              <p className="text-xl md:text-2xl text-foreground/85 font-light leading-relaxed max-w-2xl tracking-wide font-sans">
+                2026 isn't just another year. It’s the year of the Limitless. We are Armed. We are Dangerous. We are Authority.
+              </p>
+            </section>
+
+            {/* Catalog Grid */}
+            <section className="mt-12">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-16">
+                {products.map((product, idx) => (
+                  <div 
+                    key={product.id}
+                    className={idx === products.length - 1 && products.length % 2 !== 0 ? 'md:col-span-2 md:max-w-md md:mx-auto w-full' : ''}
+                  >
+                    <ProductCard product={product} />
+                  </div>
+                ))}
+              </div>
+            </section>
+          </div>
+
+          {/* Desktop Right Column: Sticky Sidebar Cart */}
+          <aside className="hidden lg:block w-80 shrink-0">
+            <div className="sticky top-[140px] bg-background border border-foreground/5 p-6 h-[calc(100vh-180px)] overflow-y-auto scrollbar-thin flex flex-col gap-6">
+              <CartSummary />
+              <CustomerForm onSuccess={handleSuccess} />
+            </div>
+          </aside>
+        </div>
+      )}
+
+      {/* Mobile Drawer (Bottom Sheet or Full Screen overlay) */}
+      <div 
+        className={`fixed inset-0 bg-black/30 backdrop-blur-sm z-50 transition-opacity duration-300 lg:hidden ${
+          isCartOpen && !successData ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        }`}
+        onClick={() => setIsCartOpen(false)}
+      >
+        <div 
+          className={`absolute right-0 top-0 bottom-0 w-full max-w-md bg-background p-6 flex flex-col transition-transform duration-300 ease-out ${
+            isCartOpen && !successData ? 'translate-x-0' : 'translate-x-full'
+          }`}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="flex justify-between items-center mb-6 border-b border-foreground/5 pb-4">
+            <span className="text-sm uppercase tracking-widest font-semibold text-foreground">Shopping Cart</span>
+            <button 
+              onClick={() => setIsCartOpen(false)}
+              className="text-foreground/50 hover:text-foreground p-1"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+          
+          <div className="flex-1 overflow-y-auto scrollbar-thin pr-1">
+            <CartSummary />
+            <CustomerForm onSuccess={handleSuccess} />
+          </div>
+        </div>
+      </div>
 
       {/* Footer */}
       <footer className="w-full px-6 md:px-12 py-12 border-t border-foreground/5 bg-[#fdfbf7] text-center md:text-left flex flex-col md:flex-row justify-between items-center gap-6 text-xs text-foreground/40 font-light">
         <div>
-          <span>© 2026 Multimudia. Crafted on-demand. All rights reserved.</span>
+          <span>© 2026 3ribe. Crafted on-demand. All rights reserved.</span>
         </div>
         <div className="flex gap-8">
           <a href="#" className="hover:text-foreground transition-colors">Shipping & Returns</a>
@@ -228,4 +323,5 @@ export default function Home() {
     </div>
   );
 }
+
 
