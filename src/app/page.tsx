@@ -43,6 +43,9 @@ function ProductCard({ product }: { product: Product }) {
 
   const [added, setAdded] = useState(false);
 
+  const isOversized = ['3XL', '4XL', '5XL'].includes(selectedSize);
+  const finalPrice = selectedQuality.price + (isOversized ? 2000 : 0);
+
   useEffect(() => {
     if (product.sizes?.length > 0 && !selectedSize) {
       setSelectedSize(product.sizes[0]);
@@ -63,7 +66,7 @@ function ProductCard({ product }: { product: Product }) {
     addToCart({
       id: product.id,
       name: product.name,
-      price: selectedQuality.price,
+      price: finalPrice,
       size: selectedSize,
       color: selectedColor,
       quality: selectedQuality.quality,
@@ -108,9 +111,16 @@ function ProductCard({ product }: { product: Product }) {
           <h3 className="font-light tracking-wide text-base text-foreground">
             {product.name}
           </h3>
-          <span className="font-medium text-base text-foreground shrink-0">
-            ₦{selectedQuality.price.toLocaleString()}
-          </span>
+          <div className="flex flex-col items-end shrink-0">
+            <span className="font-medium text-base text-foreground">
+              ₦{finalPrice.toLocaleString()}
+            </span>
+            {isOversized && (
+              <span className="text-[10px] text-foreground/40 mt-1 font-light">
+                (+ ₦2,000 for 3XL+)
+              </span>
+            )}
+          </div>
         </div>
         
         <p className="mt-2 text-xs font-light text-foreground/60 leading-relaxed min-h-[32px]">
